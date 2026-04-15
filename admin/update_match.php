@@ -1,10 +1,21 @@
 <?php 
 require_once '../includes/db.php';
 require_once '../components/ui_components.php';
+require_once 'admin_helpers.php';
 
-if (!isset($_GET['id'])) { header("Location: admin_dashboard.php"); exit; }
+if (!isset($_GET['id']) || !ctype_digit($_GET['id'])) { header("Location: admin_dashboard.php"); exit; }
 
-$match_id = $_GET['id'];
+$match_id = (int)$_GET['id'];
+
+function buildTeamStats(int $forScore, int $againstScore): array
+{
+    return [
+        'played' => 1,
+        'wins' => $forScore > $againstScore ? 1 : 0,
+        'losses' => $forScore < $againstScore ? 1 : 0,
+        'points' => $forScore > $againstScore ? 3 : ($forScore === $againstScore ? 1 : 0),
+    ];
+}
 
 // Fetch match and team details
 $stmt = $pdo->prepare("SELECT m.*, t1.team_name as team1, t2.team_name as team2 
@@ -15,44 +26,67 @@ $stmt = $pdo->prepare("SELECT m.*, t1.team_name as team1, t2.team_name as team2
 $stmt->execute([$match_id]);
 $match = $stmt->fetch();
 
-if (!$match || $match['status'] == 'completed') { header("Location: admin_dashboard.php"); exit; }
+if (!$match) { header("Location: admin_dashboard.php"); exit; }
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+    $action = $_POST['action'] ?? 'save_score';
+
+    if ($action === 'delete_match') {
+        $deleteResult = admin_delete_match($pdo, $match_id);
+        $redirectQuery = http_build_query([
+            'type' => $deleteResult['ok'] ? 'success' : 'error',
+            'msg' => $deleteResult['message'],
+        ]);
+        header('Location: admin_dashboard.php?' . $redirectQuery);
+        exit;
+    }
+
     $s1 = (int)$_POST['team1_score'];
     $s2 = (int)$_POST['team2_score'];
 
     try {
         $pdo->beginTransaction();
 
-        // 1. Update Match Record
+        $oldTeam1 = ['played' => 0, 'wins' => 0, 'losses' => 0, 'points' => 0];
+        $oldTeam2 = ['played' => 0, 'wins' => 0, 'losses' => 0, 'points' => 0];
+
+        if ($match['status'] === 'completed') {
+            $oldTeam1 = buildTeamStats((int)$match['team1_score'], (int)$match['team2_score']);
+            $oldTeam2 = buildTeamStats((int)$match['team2_score'], (int)$match['team1_score']);
+        }
+
+        $newTeam1 = buildTeamStats($s1, $s2);
+        $newTeam2 = buildTeamStats($s2, $s1);
+
+        // 1. Update Match Record (always keep status as completed once a score is set)
         $updateMatch = $pdo->prepare("UPDATE matches SET team1_score = ?, team2_score = ?, status = 'completed' WHERE id = ?");
         $updateMatch->execute([$s1, $s2, $match_id]);
 
-        // 2. Logic for Standings
-        // Team 1 Stats
-        $t1_win = ($s1 > $s2) ? 1 : 0;
-        $t1_loss = ($s1 < $s2) ? 1 : 0;
-        $t1_pts = ($s1 > $s2) ? 3 : (($s1 == $s2) ? 1 : 0);
+        // 2. Apply only score deltas to standings so repeated edits remain accurate.
+        $upd1 = $pdo->prepare("UPDATE standings SET played = played + ?, wins = wins + ?, losses = losses + ?, points = points + ? WHERE team_id = ?");
+        $upd1->execute([
+            $newTeam1['played'] - $oldTeam1['played'],
+            $newTeam1['wins'] - $oldTeam1['wins'],
+            $newTeam1['losses'] - $oldTeam1['losses'],
+            $newTeam1['points'] - $oldTeam1['points'],
+            (int)$match['team1_id'],
+        ]);
 
-        // Team 2 Stats
-        $t2_win = ($s2 > $s1) ? 1 : 0;
-        $t2_loss = ($s2 < $s1) ? 1 : 0;
-        $t2_pts = ($s2 > $s1) ? 3 : (($s2 == $s1) ? 1 : 0);
-
-        // Update Standings Table for Team 1
-        $upd1 = $pdo->prepare("UPDATE standings SET played = played + 1, wins = wins + ?, losses = losses + ?, points = points + ? WHERE team_id = ?");
-        $upd1->execute([$t1_win, $t1_loss, $t1_pts, $match['team1_id']]);
-
-        // Update Standings Table for Team 2
-        $upd2 = $pdo->prepare("UPDATE standings SET played = played + 1, wins = wins + ?, losses = losses + ?, points = points + ? WHERE team_id = ?");
-        $upd2->execute([$t2_win, $t2_loss, $t2_pts, $match['team2_id']]);
+        $upd2 = $pdo->prepare("UPDATE standings SET played = played + ?, wins = wins + ?, losses = losses + ?, points = points + ? WHERE team_id = ?");
+        $upd2->execute([
+            $newTeam2['played'] - $oldTeam2['played'],
+            $newTeam2['wins'] - $oldTeam2['wins'],
+            $newTeam2['losses'] - $oldTeam2['losses'],
+            $newTeam2['points'] - $oldTeam2['points'],
+            (int)$match['team2_id'],
+        ]);
 
         $pdo->commit();
         header("Location: admin_dashboard.php?success=1");
         exit;
     } catch (Exception $e) {
         $pdo->rollBack();
-        $error = "Update failed: " . $e->getMessage();
+        $error = "Update failed. Please try again.";
     }
 }
 
@@ -66,13 +100,14 @@ include '../includes/header.php';
     .vs-divider { font-weight: 800; color: var(--text-dim); font-size: 1.2rem; }
     input[type="number"] { width: 80px; padding: 15px; text-align: center; background: #0f172a; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: white; font-size: 1.5rem; font-weight: 700; }
     .error-text { color: #ef4444; margin-top: 8px; margin-bottom: 12px; }
+    .danger-zone { margin-top: 16px; }
 </style>
 
 <?php sz_render_component_styles(); ?>
 
 <div class="sz-card update-card">
     <h2>Update Match Result</h2>
-    <p style="color: var(--text-dim);">Finalize scores for the tournament standings.</p>
+    <p style="color: var(--text-dim);">You can revise scores at any time; standings will auto-adjust.</p>
     <?php if (isset($error)): ?>
         <p class="error-text"><?php echo htmlspecialchars($error); ?></p>
     <?php endif; ?>
@@ -81,16 +116,26 @@ include '../includes/header.php';
         <div class="score-input-group">
             <div class="team-block">
                 <label style="display: block; margin-bottom: 10px;"><?php echo htmlspecialchars($match['team1']); ?></label>
-                <input type="number" name="team1_score" min="0" required>
+                <input type="number" name="team1_score" min="0" value="<?php echo $match['team1_score'] !== null ? (int)$match['team1_score'] : 0; ?>" required>
             </div>
             <div class="vs-divider">VS</div>
             <div class="team-block">
                 <label style="display: block; margin-bottom: 10px;"><?php echo htmlspecialchars($match['team2']); ?></label>
-                <input type="number" name="team2_score" min="0" required>
+                <input type="number" name="team2_score" min="0" value="<?php echo $match['team2_score'] !== null ? (int)$match['team2_score'] : 0; ?>" required>
             </div>
         </div>
-        <button type="submit" class="sz-btn sz-btn-success sz-btn-block">Complete Match & Update Standings</button>
+        <button type="submit" name="action" value="save_score" class="sz-btn sz-btn-success sz-btn-block">Save Score & Update Standings</button>
         <a href="admin_dashboard.php" class="sz-btn sz-btn-muted sz-btn-block" style="margin-top: 12px;">Cancel</a>
+
+        <div class="danger-zone">
+            <button
+                type="submit"
+                name="action"
+                value="delete_match"
+                class="sz-btn sz-btn-danger sz-btn-block"
+                onclick="return confirm('Delete this match? This cannot be undone.');"
+            >Delete Match</button>
+        </div>
     </form>
 </div>
 

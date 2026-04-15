@@ -12,17 +12,15 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $time = $_POST['match_time'];
     $venue = $_POST['venue'];
     $youtube_link = trim($_POST['youtube_link'] ?? '');
-    $livestream_link = trim($_POST['livestream_link'] ?? '');
     $google_maps_link = trim($_POST['google_maps_link'] ?? '');
 
     if ($t1 == $t2) {
         $error = "A team cannot play against itself!";
     } elseif (($youtube_link !== '' && !filter_var($youtube_link, FILTER_VALIDATE_URL)) ||
-              ($livestream_link !== '' && !filter_var($livestream_link, FILTER_VALIDATE_URL)) ||
               ($google_maps_link !== '' && !filter_var($google_maps_link, FILTER_VALIDATE_URL))) {
-        $error = "Please provide valid URLs for YouTube, livestream, and Google Maps links.";
+        $error = "Please provide valid URLs for YouTube and Google Maps links.";
     } else {
-        $stmt = $pdo->prepare("INSERT INTO matches (team1_id, team2_id, match_date, match_time, venue, youtube_link, livestream_link, google_maps_link, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'upcoming')");
+        $stmt = $pdo->prepare("INSERT INTO matches (team1_id, team2_id, match_date, match_time, venue, youtube_link, google_maps_link, status) VALUES (?, ?, ?, ?, ?, ?, ?, 'upcoming')");
         $stmt->execute([
             $t1,
             $t2,
@@ -30,7 +28,6 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             $time,
             $venue,
             $youtube_link !== '' ? $youtube_link : null,
-            $livestream_link !== '' ? $livestream_link : null,
             $google_maps_link !== '' ? $google_maps_link : null
         ]);
         header("Location: admin_dashboard.php");
@@ -92,10 +89,6 @@ include '../includes/header.php';
         <div class="form-group">
             <label>YouTube Link</label>
             <input type="url" name="youtube_link" placeholder="https://www.youtube.com/watch?v=...">
-        </div>
-        <div class="form-group">
-            <label>YouTube Livestream Link</label>
-            <input type="url" name="livestream_link" placeholder="https://www.youtube.com/live/...">
         </div>
         <div class="form-group">
             <label>Google Maps Location Link</label>

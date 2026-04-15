@@ -1,6 +1,7 @@
 <?php 
 require_once 'includes/db.php';
 require_once 'components/ui_helpers.php';
+require_once 'components/ui_components.php';
 
 if (!isset($_GET['id'])) { header("Location: standings.php"); exit; }
 
@@ -29,6 +30,7 @@ include 'includes/header.php';
 
 <style>
     .team-header { background: var(--card-bg); padding: 40px; border-radius: 15px; border-left: 5px solid var(--accent-blue); margin-bottom: 40px; }
+    .team-header-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
     .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-top: 20px; }
     .info-item label { font-size: 0.8rem; color: var(--text-dim); text-transform: uppercase; }
     .info-item p { font-size: 1.1rem; font-weight: 600; color: var(--accent-blue); }
@@ -40,10 +42,18 @@ include 'includes/header.php';
     .tag-upcoming { color: var(--accent-blue); font-size: 0.75rem; border: 1px solid var(--accent-blue); padding: 2px 8px; border-radius: 4px; }
     .tag-completed { color: var(--accent-green); font-size: 0.75rem; border: 1px solid var(--accent-green); padding: 2px 8px; border-radius: 4px; }
     .no-results { color: var(--text-dim); background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); border-radius: 10px; padding: 16px; }
+    @media (max-width: 768px) {
+        .team-header-top { flex-direction: column; }
+    }
 </style>
 
+<?php sz_render_component_styles(); ?>
+
 <div class="team-header">
-    <h1 style="font-size: 2.5rem;"><?php echo htmlspecialchars($team['team_name']); ?></h1>
+    <div class="team-header-top">
+        <h1 style="font-size: 2.5rem;"><?php echo htmlspecialchars($team['team_name']); ?></h1>
+        <?php sz_render_button('Edit Team', 'admin/edit_team.php?id=' . (int)$team['id'], 'secondary', 'sz-btn-sm'); ?>
+    </div>
     <div class="info-grid">
         <div class="info-item">
             <label>Captain</label>

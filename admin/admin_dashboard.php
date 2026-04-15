@@ -1,7 +1,23 @@
 <?php 
 require_once '../includes/db.php';
 require_once '../components/ui_components.php';
+require_once 'admin_helpers.php';
 include '../includes/header.php';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $action = $_POST['action'] ?? '';
+    $matchIdRaw = $_POST['match_id'] ?? '';
+
+    if ($action === 'delete_match' && ctype_digit((string)$matchIdRaw)) {
+        $result = admin_delete_match($pdo, (int)$matchIdRaw);
+        $redirectQuery = http_build_query([
+            'type' => $result['ok'] ? 'success' : 'error',
+            'msg' => $result['message'],
+        ]);
+        header('Location: admin_dashboard.php?' . $redirectQuery);
+        exit;
+    }
+}
 
 $query = "SELECT m.*, t1.team_name as team1, t2.team_name as team2 
           FROM matches m
@@ -10,6 +26,8 @@ $query = "SELECT m.*, t1.team_name as team1, t2.team_name as team2
           ORDER BY m.status DESC, m.match_date ASC";
 $stmt = $pdo->query($query);
 $matches = $stmt->fetchAll();
+$flashType = $_GET['type'] ?? '';
+$flashMessage = $_GET['msg'] ?? '';
 ?>
 
 <style>
@@ -23,6 +41,11 @@ $matches = $stmt->fetchAll();
     .status-pill { padding: 4px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; }
     .status-upcoming { background: rgba(56, 189, 248, 0.1); color: var(--accent-blue); }
     .status-completed { background: rgba(16, 185, 129, 0.1); color: var(--accent-green); }
+    .action-group { display: inline-flex; gap: 8px; }
+    .inline-form { display: inline; }
+    .flash-msg { margin-bottom: 16px; padding: 10px 12px; border-radius: 8px; }
+    .flash-msg.success { background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.45); color: #6ee7b7; }
+    .flash-msg.error { background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.45); color: #fca5a5; }
 </style>
 
 <?php sz_render_component_styles(); ?>
@@ -30,10 +53,14 @@ $matches = $stmt->fetchAll();
 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
     <h1>Admin Dashboard</h1>
     <div class="admin-actions">
-        <?php sz_render_button('Manage Teams', 'manage_teams.php', 'secondary'); ?>
+        <?php sz_render_button('Manage Teams', 'manage_teams.php?return=admin_dashboard.php', 'secondary'); ?>
         <?php sz_render_button('+ Schedule Match', 'schedule_match.php', 'primary'); ?>
     </div>
 </div>
+
+<?php if ($flashMessage !== '' && ($flashType === 'success' || $flashType === 'error')): ?>
+    <div class="flash-msg <?php echo htmlspecialchars($flashType); ?>"><?php echo htmlspecialchars($flashMessage); ?></div>
+<?php endif; ?>
 
 <div class="sz-card sz-card-sm admin-table-wrap">
     <table class="admin-table">
@@ -54,11 +81,15 @@ $matches = $stmt->fetchAll();
                 <td><?php echo ($m['status'] == 'completed') ? "<strong>{$m['team1_score']} - {$m['team2_score']}</strong>" : "--"; ?></td>
                 <td><span class="status-pill status-<?php echo $m['status']; ?>"><?php echo $m['status']; ?></span></td>
                 <td>
-                    <?php if($m['status'] == 'upcoming'): ?>
-                        <?php sz_render_button('Edit Score', 'update_match.php?id=' . (int)$m['id'], 'primary', 'sz-btn-sm'); ?>
-                    <?php else: ?>
-                        <span style="color: var(--text-dim); font-size: 0.8rem;">Locked</span>
-                    <?php endif; ?>
+                    <div class="action-group">
+                        <?php sz_render_button('Edit Score', 'update_match.php?id=' . (int)$m['id'], 'primary', 'sz-btn-sm sz-btn-action'); ?>
+
+                        <form method="POST" class="inline-form" onsubmit="return confirm('Delete this match? This cannot be undone.');">
+                                <input type="hidden" name="action" value="delete_match">
+                                <input type="hidden" name="match_id" value="<?php echo (int)$m['id']; ?>">
+                                <button type="submit" class="sz-btn sz-btn-danger sz-btn-sm sz-btn-action">Delete Match</button>
+                        </form>
+                    </div>
                 </td>
             </tr>
             <?php endforeach; ?>
