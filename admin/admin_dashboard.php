@@ -41,8 +41,8 @@ $flashMessage = $_GET['msg'] ?? '';
     .status-pill { padding: 4px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; }
     .status-upcoming { background: rgba(56, 189, 248, 0.1); color: var(--accent-blue); }
     .status-completed { background: rgba(16, 185, 129, 0.1); color: var(--accent-green); }
-    .action-group { display: inline-flex; gap: 8px; }
-    .inline-form { display: inline; }
+    .action-col { text-align: right; }
+    .action-col .sz-table-actions { justify-content: flex-end; }
     .flash-msg { margin-bottom: 16px; padding: 10px 12px; border-radius: 8px; }
     .flash-msg.success { background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.45); color: #6ee7b7; }
     .flash-msg.error { background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.45); color: #fca5a5; }
@@ -70,7 +70,7 @@ $flashMessage = $_GET['msg'] ?? '';
                 <th>Matchup</th>
                 <th>Score</th>
                 <th>Status</th>
-                <th>Action</th>
+                <th class="action-col">Action</th>
             </tr>
         </thead>
         <tbody>
@@ -80,11 +80,11 @@ $flashMessage = $_GET['msg'] ?? '';
                 <td><?php echo htmlspecialchars($m['team1']); ?> vs <?php echo htmlspecialchars($m['team2']); ?></td>
                 <td><?php echo ($m['status'] == 'completed') ? "<strong>{$m['team1_score']} - {$m['team2_score']}</strong>" : "--"; ?></td>
                 <td><span class="status-pill status-<?php echo $m['status']; ?>"><?php echo $m['status']; ?></span></td>
-                <td>
-                    <div class="action-group">
+                <td class="action-col">
+                    <div class="sz-table-actions">
                         <?php sz_render_button('Edit Score', 'update_match.php?id=' . (int)$m['id'], 'primary', 'sz-btn-sm sz-btn-action'); ?>
 
-                        <form method="POST" class="inline-form" onsubmit="return confirm('Delete this match? This cannot be undone.');">
+                        <form method="POST" class="sz-inline-form" onsubmit="return confirm('Delete this match? This cannot be undone.');">
                                 <input type="hidden" name="action" value="delete_match">
                                 <input type="hidden" name="match_id" value="<?php echo (int)$m['id']; ?>">
                                 <button type="submit" class="sz-btn sz-btn-danger sz-btn-sm sz-btn-action">Delete Match</button>

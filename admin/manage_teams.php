@@ -94,30 +94,8 @@ $flashMessage = $_GET['msg'] ?? '';
         color: var(--text-main);
     }
 
-    /* Action Link */
-    .btn-view {
-        color: var(--accent-blue);
-        text-decoration: none;
-        font-weight: 600;
-        font-size: 0.85rem;
-        border: 1px solid rgba(56, 189, 248, 0.3);
-        padding: 6px 12px;
-        border-radius: 6px;
-        transition: 0.3s;
-    }
-
-    .btn-view:hover {
-        background: var(--accent-blue);
-        color: #0F172A;
-    }
-
     .action-cell {
         text-align: right;
-    }
-
-    .action-group {
-        display: inline-flex;
-        gap: 8px;
     }
 
     .flash-msg {
@@ -138,9 +116,6 @@ $flashMessage = $_GET['msg'] ?? '';
         color: #fca5a5;
     }
 
-    .inline-form {
-        display: inline;
-    }
 </style>
 
 <?php sz_render_component_styles(); ?>
@@ -181,13 +156,13 @@ $flashMessage = $_GET['msg'] ?? '';
                     <?php echo htmlspecialchars($t['contact']); ?>
                 </td>
                 <td class="action-cell">
-                    <div class="action-group">
+                    <div class="sz-table-actions">
                         <?php sz_render_button('Edit Team', 'edit_team.php?id=' . (int)$t['id'] . '&return=' . urlencode('manage_teams.php?return=' . $returnUrl), 'primary', 'sz-btn-sm sz-btn-action'); ?>
-                        <?php sz_render_button('View Profile', '../team_details.php?id=' . (int)$t['id'], 'secondary', 'sz-btn-sm sz-btn-action btn-view'); ?>
-                        <form method="POST" class="inline-form" onsubmit="return confirm('Delete this team? Teams with completed matches cannot be deleted.');">
+                        <?php sz_render_button('View Profile', '../team_details.php?id=' . (int)$t['id'], 'secondary', 'sz-btn-sm sz-btn-action'); ?>
+                        <form method="POST" class="sz-inline-form" onsubmit="return confirm('Delete this team? Teams with completed matches cannot be deleted.');">
                             <input type="hidden" name="action" value="delete_team">
                             <input type="hidden" name="team_id" value="<?php echo (int)$t['id']; ?>">
-                            <button type="submit" class="sz-btn sz-btn-sm sz-btn-action sz-btn-muted" style="border-color: rgba(239,68,68,0.5); color: #fca5a5;">Delete Team</button>
+                            <button type="submit" class="sz-btn sz-btn-danger sz-btn-sm sz-btn-action">Delete Team</button>
                         </form>
                     </div>
                 </td>

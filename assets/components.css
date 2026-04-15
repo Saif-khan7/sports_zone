@@ -83,6 +83,18 @@ button.sz-btn {
     padding: 20px;
 }
 
+.sz-table-actions {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.sz-inline-form {
+    display: inline-flex;
+    margin: 0;
+}
+
 .link-row {
     display: flex;
     flex-wrap: wrap;

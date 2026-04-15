@@ -98,7 +98,19 @@ include '../includes/header.php';
     .score-input-group { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin: 30px 0; }
     .team-block { flex: 1; text-align: center; }
     .vs-divider { font-weight: 800; color: var(--text-dim); font-size: 1.2rem; }
+    .goal-input-wrap { display: inline-flex; align-items: center; gap: 6px; }
     input[type="number"] { width: 80px; padding: 15px; text-align: center; background: #0f172a; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: white; font-size: 1.5rem; font-weight: 700; }
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+    input[type="number"] {
+        -moz-appearance: textfield;
+        appearance: textfield;
+    }
+    .step-btn { width: 36px; height: 36px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.04); color: var(--text-main); font-size: 1.25rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .step-btn:hover { border-color: var(--accent-blue); color: var(--accent-blue); }
     .error-text { color: #ef4444; margin-top: 8px; margin-bottom: 12px; }
     .danger-zone { margin-top: 16px; }
 </style>
@@ -116,12 +128,20 @@ include '../includes/header.php';
         <div class="score-input-group">
             <div class="team-block">
                 <label style="display: block; margin-bottom: 10px;"><?php echo htmlspecialchars($match['team1']); ?></label>
-                <input type="number" name="team1_score" min="0" value="<?php echo $match['team1_score'] !== null ? (int)$match['team1_score'] : 0; ?>" required>
+                <div class="goal-input-wrap">
+                    <button type="button" class="step-btn" data-target="team1_score" data-dir="-1" aria-label="Decrease <?php echo htmlspecialchars($match['team1']); ?> score">-</button>
+                    <input type="number" id="team1_score" name="team1_score" min="0" value="<?php echo $match['team1_score'] !== null ? (int)$match['team1_score'] : 0; ?>" required>
+                    <button type="button" class="step-btn" data-target="team1_score" data-dir="1" aria-label="Increase <?php echo htmlspecialchars($match['team1']); ?> score">+</button>
+                </div>
             </div>
             <div class="vs-divider">VS</div>
             <div class="team-block">
                 <label style="display: block; margin-bottom: 10px;"><?php echo htmlspecialchars($match['team2']); ?></label>
-                <input type="number" name="team2_score" min="0" value="<?php echo $match['team2_score'] !== null ? (int)$match['team2_score'] : 0; ?>" required>
+                <div class="goal-input-wrap">
+                    <button type="button" class="step-btn" data-target="team2_score" data-dir="-1" aria-label="Decrease <?php echo htmlspecialchars($match['team2']); ?> score">-</button>
+                    <input type="number" id="team2_score" name="team2_score" min="0" value="<?php echo $match['team2_score'] !== null ? (int)$match['team2_score'] : 0; ?>" required>
+                    <button type="button" class="step-btn" data-target="team2_score" data-dir="1" aria-label="Increase <?php echo htmlspecialchars($match['team2']); ?> score">+</button>
+                </div>
             </div>
         </div>
         <button type="submit" name="action" value="save_score" class="sz-btn sz-btn-success sz-btn-block">Save Score & Update Standings</button>
@@ -138,5 +158,31 @@ include '../includes/header.php';
         </div>
     </form>
 </div>
+
+<script>
+document.querySelectorAll('.step-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+        var targetId = btn.getAttribute('data-target');
+        var dir = parseInt(btn.getAttribute('data-dir'), 10);
+        var input = document.getElementById(targetId);
+        if (!input) {
+            return;
+        }
+
+        var current = parseInt(input.value || '0', 10);
+        if (isNaN(current)) {
+            current = 0;
+        }
+
+        var next = current + dir;
+        if (next < 0) {
+            next = 0;
+        }
+
+        input.value = String(next);
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+});
+</script>
 
 <?php include '../includes/footer.php'; ?>
