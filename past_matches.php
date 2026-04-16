@@ -63,13 +63,7 @@ $matches = $stmt->fetchAll();
         position: absolute;
         bottom: 15px;
         right: 20px;
-        background: rgba(16, 185, 129, 0.1);
-        color: var(--accent-green);
-        padding: 4px 10px;
-        border-radius: 4px;
         font-size: 0.7rem;
-        font-weight: 700;
-        text-transform: uppercase;
     }
     .no-results {
         text-align: center;
@@ -121,7 +115,7 @@ $matches = $stmt->fetchAll();
             </div>
             <?php sz_render_match_links($match, 'link-row'); ?>
 
-            <span class="status-tag">Completed</span>
+            <span class="status-tag state-chip state-completed">Completed</span>
         </div>
         <?php endforeach; ?>
     </div>

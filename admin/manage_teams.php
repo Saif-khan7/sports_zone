@@ -1,7 +1,11 @@
 <?php 
 require_once '../includes/db.php';
+require_once '../includes/auth.php';
 require_once '../components/ui_components.php';
 require_once 'admin_helpers.php';
+
+auth_require_admin('/sportzone/admin/manage_teams.php');
+
 include '../includes/header.php';
 
 // Resolve return target for back navigation.

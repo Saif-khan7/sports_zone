@@ -26,8 +26,9 @@ button.sz-btn {
 }
 
 .sz-btn-primary {
-    background: var(--accent-blue);
+    background: var(--neon-cyan);
     color: #0f172a;
+    box-shadow: 0 0 0 1px rgba(45, 212, 255, 0.25), 0 0 18px rgba(45, 212, 255, 0.2);
 }
 
 .sz-btn-secondary {
@@ -37,13 +38,15 @@ button.sz-btn {
 }
 
 .sz-btn-success {
-    background: var(--accent-green);
+    background: var(--neon-lime);
     color: #0f172a;
+    box-shadow: 0 0 0 1px rgba(34, 230, 168, 0.22), 0 0 16px rgba(34, 230, 168, 0.16);
 }
 
 .sz-btn-danger {
     background: #ef4444;
     color: #ffffff;
+    box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.2), 0 0 14px rgba(239, 68, 68, 0.16);
 }
 
 .sz-btn-danger:hover {
@@ -74,7 +77,7 @@ button.sz-btn {
 
 .sz-card {
     background: var(--card-bg);
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(148, 163, 184, 0.16);
     border-radius: 14px;
     padding: 30px;
 }
@@ -127,4 +130,51 @@ button.sz-btn {
 .link-btn.map {
     color: #0f172a;
     background: #34d399;
+}
+
+.state-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 10px;
+    border-radius: 7px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    border: 1px solid transparent;
+}
+
+.state-upcoming {
+    color: var(--neon-cyan);
+    border-color: rgba(45, 212, 255, 0.32);
+    background: rgba(45, 212, 255, 0.1);
+    box-shadow: 0 0 12px rgba(45, 212, 255, 0.18);
+}
+
+.state-live {
+    color: var(--neon-magenta);
+    border-color: rgba(255, 79, 216, 0.38);
+    background: rgba(255, 79, 216, 0.1);
+    box-shadow: 0 0 14px rgba(255, 79, 216, 0.22);
+    animation: livePulse 1.8s ease-in-out infinite;
+}
+
+.state-completed {
+    color: var(--neon-lime);
+    border-color: rgba(34, 230, 168, 0.34);
+    background: rgba(34, 230, 168, 0.1);
+    box-shadow: 0 0 12px rgba(34, 230, 168, 0.18);
+}
+
+@keyframes livePulse {
+    0% {
+        box-shadow: 0 0 8px rgba(255, 79, 216, 0.14);
+    }
+    50% {
+        box-shadow: 0 0 18px rgba(255, 79, 216, 0.28);
+    }
+    100% {
+        box-shadow: 0 0 8px rgba(255, 79, 216, 0.14);
+    }
 }

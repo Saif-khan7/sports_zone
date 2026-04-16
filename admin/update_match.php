@@ -1,7 +1,10 @@
 <?php 
 require_once '../includes/db.php';
+require_once '../includes/auth.php';
 require_once '../components/ui_components.php';
 require_once 'admin_helpers.php';
+
+auth_require_admin('/sportzone/admin/update_match.php');
 
 if (!isset($_GET['id']) || !ctype_digit($_GET['id'])) { header("Location: admin_dashboard.php"); exit; }
 

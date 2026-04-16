@@ -1,5 +1,6 @@
 <?php 
 require_once 'includes/db.php';
+require_once 'includes/auth.php';
 require_once 'components/ui_helpers.php';
 require_once 'components/ui_components.php';
 
@@ -52,7 +53,9 @@ include 'includes/header.php';
 <div class="team-header">
     <div class="team-header-top">
         <h1 style="font-size: 2.5rem;"><?php echo htmlspecialchars($team['team_name']); ?></h1>
-        <?php sz_render_button('Edit Team', 'admin/edit_team.php?id=' . (int)$team['id'], 'secondary', 'sz-btn-sm'); ?>
+        <?php if (auth_is_admin()): ?>
+            <?php sz_render_button('Edit Team', 'admin/edit_team.php?id=' . (int)$team['id'], 'secondary', 'sz-btn-sm'); ?>
+        <?php endif; ?>
     </div>
     <div class="info-grid">
         <div class="info-item">

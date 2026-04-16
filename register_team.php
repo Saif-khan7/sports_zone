@@ -1,7 +1,11 @@
 <?php 
 require_once 'includes/db.php';
+require_once 'includes/auth.php';
 require_once 'components/ui_helpers.php';
 require_once 'components/ui_components.php';
+
+auth_require_login('/sportzone/register_team.php');
+
 $message = "";
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {

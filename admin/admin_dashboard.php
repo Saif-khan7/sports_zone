@@ -1,7 +1,11 @@
 <?php 
 require_once '../includes/db.php';
+require_once '../includes/auth.php';
 require_once '../components/ui_components.php';
 require_once 'admin_helpers.php';
+
+auth_require_admin('/sportzone/admin/admin_dashboard.php');
+
 include '../includes/header.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -38,9 +42,7 @@ $flashMessage = $_GET['msg'] ?? '';
     .admin-table { width: 100%; border-collapse: collapse; border-radius: 12px; overflow: hidden; }
     .admin-table th, .admin-table td { padding: 15px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.05); }
     .admin-table th { background: rgba(255,255,255,0.02); color: var(--accent-blue); font-size: 0.8rem; text-transform: uppercase; }
-    .status-pill { padding: 4px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; }
-    .status-upcoming { background: rgba(56, 189, 248, 0.1); color: var(--accent-blue); }
-    .status-completed { background: rgba(16, 185, 129, 0.1); color: var(--accent-green); }
+    .status-pill { font-size: 0.7rem; }
     .action-col { text-align: right; }
     .action-col .sz-table-actions { justify-content: flex-end; }
     .flash-msg { margin-bottom: 16px; padding: 10px 12px; border-radius: 8px; }
@@ -79,7 +81,17 @@ $flashMessage = $_GET['msg'] ?? '';
                 <td><?php echo date('M d', strtotime($m['match_date'])); ?></td>
                 <td><?php echo htmlspecialchars($m['team1']); ?> vs <?php echo htmlspecialchars($m['team2']); ?></td>
                 <td><?php echo ($m['status'] == 'completed') ? "<strong>{$m['team1_score']} - {$m['team2_score']}</strong>" : "--"; ?></td>
-                <td><span class="status-pill status-<?php echo $m['status']; ?>"><?php echo $m['status']; ?></span></td>
+                <td>
+                    <?php
+                        $stateClass = 'state-upcoming';
+                        if (($m['status'] ?? '') === 'live') {
+                            $stateClass = 'state-live';
+                        } elseif (($m['status'] ?? '') === 'completed') {
+                            $stateClass = 'state-completed';
+                        }
+                    ?>
+                    <span class="status-pill state-chip <?php echo $stateClass; ?>"><?php echo htmlspecialchars($m['status']); ?></span>
+                </td>
                 <td class="action-col">
                     <div class="sz-table-actions">
                         <?php sz_render_button('Edit Score', 'update_match.php?id=' . (int)$m['id'], 'primary', 'sz-btn-sm sz-btn-action'); ?>

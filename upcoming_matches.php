@@ -56,10 +56,7 @@ $matches = $stmt->fetchAll();
         padding-top: 15px;
     }
     .status-badge {
-        color: var(--accent-blue);
         font-size: 0.75rem;
-        font-weight: 600;
-        text-transform: uppercase;
     }
     .no-matches {
         text-align: center;
@@ -104,7 +101,15 @@ $matches = $stmt->fetchAll();
             </div>
             <div class="match-footer">
                 <span style="color: var(--text-dim); font-size: 0.85rem;"><?php echo htmlspecialchars($match['venue']); ?></span>
-                <span class="status-badge">Upcoming</span>
+                <?php
+                    $stateClass = 'state-upcoming';
+                    if (($match['status'] ?? '') === 'live') {
+                        $stateClass = 'state-live';
+                    } elseif (($match['status'] ?? '') === 'completed') {
+                        $stateClass = 'state-completed';
+                    }
+                ?>
+                <span class="state-chip <?php echo $stateClass; ?> status-badge"><?php echo htmlspecialchars($match['status']); ?></span>
             </div>
             <?php sz_render_match_links($match, 'link-row'); ?>
         </div>

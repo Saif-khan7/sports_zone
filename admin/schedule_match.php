@@ -1,6 +1,9 @@
 <?php 
 require_once '../includes/db.php';
+require_once '../includes/auth.php';
 require_once '../components/ui_components.php';
+
+auth_require_admin('/sportzone/admin/schedule_match.php');
 
 // Fetch all teams for the dropdowns
 $teams = $pdo->query("SELECT id, team_name FROM teams ORDER BY team_name ASC")->fetchAll();
